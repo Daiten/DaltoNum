@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DaltoNum — Stoichiometry Calculator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0f11;
+    --bg2: #16181c;
+    --bg3: #1e2026;
+    --border: #2a2d35;
+    --border2: #363b46;
+    --text: #e8eaf0;
+    --muted: #7a808f;
+    --accent: #c8f060;
+    --accent2: #8de87a;
+    --danger: #ff6b6b;
+    --radius: 10px;
+    --font-mono: 'Courier New', Courier, monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .logo {
+    font-family: var(--font-mono);
+    font-size: 2.6rem;
+    font-weight: 700;
+    letter-spacing: -2px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .logo span { color: var(--text); }
+
+  .tagline {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  main { width: 100%; max-width: 780px; }
+
+  .input-section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .input-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    padding: 0 12px;
+    height: 44px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+
+  button.calc-btn {
+    background: var(--accent);
+    color: #0e0f11;
+    border: none;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 0 1.25rem;
+    height: 44px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+  button.calc-btn:hover { opacity: 0.88; }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    align-items: center;
+  }
+
+  .ex-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-right: 2px; }
+
+  button.ex-btn {
+    background: var(--bg3);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: color 0.1s, border-color 0.1s;
+  }
+  button.ex-btn:hover { color: var(--text); border-color: var(--border2); }
+
+  .error {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--danger);
+    min-height: 20px;
+    margin-bottom: 0.5rem;
+    padding-left: 2px;
+  }
+
+  /* Result section */
+  .result-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+
+  .result-header {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .balanced-eq {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  .balanced-eq .coeff { color: var(--accent); }
+  .balanced-eq .arrow { color: var(--muted); margin: 0 8px; }
+
+  .moles-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  input[type="number"] {
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    padding: 0 8px;
+    height: 32px;
+    width: 80px;
+    outline: none;
+    text-align: center;
+  }
+  input[type="number"]:focus { border-color: var(--accent); }
+
+  button.update-btn {
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 12px;
+    padding: 0 10px;
+    height: 32px;
+    cursor: pointer;
+    transition: border-color 0.1s;
+  }
+  button.update-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .result-body { padding: 1.25rem; }
+
+  .side-label {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .compounds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .compound-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .compound-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0.3;
+  }
+
+  .c-formula {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .c-grams {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+
+  .c-moles {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .c-details {
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 6px;
+    margin-top: 4px;
+    line-height: 1.7;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1rem 0;
+  }
+
+  /* Atom breakdown */
+  .atom-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-family: var(--font-mono);
+  }
+  .atom-table th {
+    text-align: left;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .atom-table td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .atom-table tr:last-child td { border-bottom: none; }
+  .atom-sym { color: var(--accent); font-weight: 700; }
+
+  sub { font-size: 0.72em; vertical-align: baseline; position: relative; top: 3px; }
+
+  @media (max-width: 480px) {
+    .logo { font-size: 2rem; }
+    .balanced-eq { font-size: 14px; }
+    .result-header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Dalto<span>Num</span></div>
+  <div class="tagline">Stoichiometry Calculator</div>
+</header>
+
+<main>
+  <div class="input-section">
+    <div class="input-label">Chemical Equation</div>
+    <div class="input-row">
+      <input type="text" id="eqInput" placeholder="e.g.  H2 + O2 -> H2O  or  Fe + O2 -> Fe2O3" value="H2 + O2 -> H2O" />
+      <button class="calc-btn" onclick="calculate()">Calculate</button>
+    </div>
+    <div class="examples">
+      <span class="ex-label">Examples:</span>
+      <button class="ex-btn" onclick="loadEx('H2 + O2 -> H2O')">H₂+O₂→H₂O</button>
+      <button class="ex-btn" onclick="loadEx('N2 + H2 -> NH3')">N₂+H₂→NH₃</button>
+      <button class="ex-btn" onclick="loadEx('CH4 + O2 -> CO2 + H2O')">Combustion</button>
+      <button class="ex-btn" onclick="loadEx('Fe + O2 -> Fe2O3')">Iron oxide</button>
+      <button class="ex-btn" onclick="loadEx('Ca + HCl -> CaCl2 + H2')">Ca+HCl</button>
+      <button class="ex-btn" onclick="loadEx('C3H8 + O2 -> CO2 + H2O')">Propane</button>
+      <button class="ex-btn" onclick="loadEx('Al + O2 -> Al2O3')">Aluminium</button>
+    </div>
+  </div>
+
+  <div class="error" id="errorMsg"></div>
+  <div id="output"></div>
+</main>
+
+<script>
+const AM = {
+  H:1.008,He:4.003,Li:6.941,Be:9.012,B:10.811,C:12.011,N:14.007,O:15.999,
+  F:18.998,Ne:20.180,Na:22.990,Mg:24.305,Al:26.982,Si:28.086,P:30.974,S:32.065,
+  Cl:35.453,Ar:39.948,K:39.098,Ca:40.078,Sc:44.956,Ti:47.867,V:50.942,Cr:51.996,
+  Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,Ga:69.723,Ge:72.63,
+  As:74.922,Se:78.96,Br:79.904,Kr:83.798,Rb:85.468,Sr:87.62,Ag:107.868,Sn:118.710,
+  I:126.904,Ba:137.327,Pb:207.2,Au:196.967,Hg:200.59,Mo:95.96,W:183.84,Pt:195.084,U:238.029
+};
+
+function parseMolecule(f) {
+  const stack = [{}]; let i = 0;
+  while (i < f.length) {
+    if (f[i] === '(') { stack.push({}); i++; }
+    else if (f[i] === ')') {
+      i++;
+      let ns = ''; while (i < f.length && /\d/.test(f[i])) { ns += f[i]; i++; }
+      const mult = ns ? +ns : 1;
+      const top = stack.pop();
+      for (const el in top) stack[stack.length-1][el] = (stack[stack.length-1][el]||0) + top[el]*mult;
+    } else if (/[A-Z]/.test(f[i])) {
+      let el = f[i]; i++;
+      while (i < f.length && /[a-z]/.test(f[i])) { el += f[i]; i++; }
+      let ns = ''; while (i < f.length && /\d/.test(f[i])) { ns += f[i]; i++; }
+      stack[stack.length-1][el] = (stack[stack.length-1][el]||0) + (+ns||1);
+    } else i++;
+  }
+  return stack[0];
+}
+
+function getMW(formula) {
+  const atoms = parseMolecule(formula);
+  let mass = 0;
+  for (const el in atoms) {
+    if (!AM[el]) throw new Error(`Unknown element: ${el}`);
+    mass += AM[el] * atoms[el];
+  }
+  return mass;
+}
+
+function parseEquation(raw) {
+  const m = raw.match(/^(.+?)\s*(?:->|→|=)\s*(.+)$/);
+  if (!m) throw new Error('No arrow found. Use -> or →');
+  const parseTerms = s => s.trim().split('+').map(t => {
+    t = t.trim();
+    const r = t.match(/^(\d+\.?\d*)?\s*([A-Z(].*)$/);
+    if (!r) throw new Error(`Cannot parse term: "${t}"`);
+    return { coeff: r[1] ? +r[1] : 1, formula: r[2].trim() };
+  });
+  return { reactants: parseTerms(m[1]), products: parseTerms(m[2]) };
+}
+
+function gcd(a, b) { return b < 0.0001 ? a : gcd(b, a % b); }
+
+function balance(reactants, products) {
+  const all = [...reactants, ...products];
+  const elements = [...new Set(all.flatMap(c => Object.keys(parseMolecule(c.formula))))];
+  const n = all.length;
+
+  const matrix = elements.map(el =>
+    all.map((c, j) => {
+      const a = parseMolecule(c.formula)[el] || 0;
+      return j < reactants.length ? a : -a;
+    })
+  );
+
+  function rref(mat) {
+    let lead = 0;
+    const rows = mat.length, cols = mat[0].length;
+    const M = mat.map(r => [...r]);
+    for (let r = 0; r < rows; r++) {
+      if (lead >= cols) return M;
+      let i = r;
+      while (Math.abs(M[i][lead]) < 1e-10) {
+        i++; if (i === rows) { i = r; lead++; if (lead === cols) return M; }
+      }
+      [M[r], M[i]] = [M[i], M[r]];
+      const d = M[r][lead]; M[r] = M[r].map(v => v / d);
+      for (let j = 0; j < rows; j++) if (j !== r) { const f = M[j][lead]; M[j] = M[j].map((v,k) => v - f*M[r][k]); }
+      lead++;
+    }
+    return M;
+  }
+
+  const red = rref(matrix);
+  const pivotRow = {};
+  for (let col = 0; col < n-1; col++)
+    for (let row = 0; row < red.length; row++)
+      if (Math.abs(red[row][col] - 1) < 1e-8) { pivotRow[col] = row; break; }
+
+  const coeffs = new Array(n).fill(0);
+  coeffs[n-1] = 1;
+  for (let col = n-2; col >= 0; col--)
+    coeffs[col] = pivotRow[col] !== undefined ? -red[pivotRow[col]][n-1] * coeffs[n-1] : 1;
+
+  const scale = 60;
+  const ints = coeffs.map(c => Math.round(c * scale));
+  let g = ints.reduce((a,b) => gcd(Math.abs(a), Math.abs(b)));
+  if (g < 1) g = 1;
+  const final = ints.map(c => Math.abs(Math.round(c/g)));
+  if (final.some(c => c <= 0 || c > 999)) throw new Error('Could not balance this equation automatically');
+  return all.map((c, i) => ({ ...c, coeff: final[i] }));
+}
+
+function fmtFormula(f) {
+  return f.replace(/(\d+)/g, '<sub>$1</sub>');
+}
+
+function fmtEq(rBal, pBal) {
+  const fmt = arr => arr.map(c => {
+    const co = c.coeff > 1 ? `<span class="coeff">${c.coeff}</span>` : '';
+    return co + fmtFormula(c.formula);
+  }).join(' + ');
+  return fmt(rBal) + '<span class="arrow"> → </span>' + fmt(pBal);
+}
+
+let state = null;
+
+function calculate() {
+  const raw = document.getElementById('eqInput').value.trim();
+  const errEl = document.getElementById('errorMsg');
+  document.getElementById('output').innerHTML = '';
+  errEl.textContent = '';
+  if (!raw) return;
+  try {
+    const { reactants, products } = parseEquation(raw);
+    const balanced = balance(reactants, products);
+    const rBal = balanced.slice(0, reactants.length);
+    const pBal = balanced.slice(reactants.length);
+    [...rBal, ...pBal].forEach(c => { c.mw = getMW(c.formula); c.atoms = parseMolecule(c.formula); });
+    state = { rBal, pBal };
+    render(1);
+  } catch(e) {
+    errEl.textContent = '⚠ ' + e.message;
+  }
+}
+
+function render(baseMoles) {
+  const { rBal, pBal } = state;
+  const all = [...rBal, ...pBal];
+  const withGrams = all.map(c => ({ ...c, moles: c.coeff * baseMoles, grams: c.coeff * baseMoles * c.mw }));
+  const rG = withGrams.slice(0, rBal.length);
+  const pG = withGrams.slice(rBal.length);
+
+  function cards(arr) {
+    return arr.map(c => {
+      const details = Object.entries(c.atoms)
+        .map(([el, n]) => `${el}: ${n * c.moles % 1 === 0 ? n * c.moles : (n * c.moles).toFixed(3)} mol`)
+        .join('<br>');
+      return `<div class="compound-card">
+        <div class="c-formula">${fmtFormula(c.formula)}</div>
+        <div class="c-grams">${c.grams.toFixed(3)} g</div>
+        <div class="c-moles">${c.moles % 1 === 0 ? c.moles : c.moles.toFixed(4)} mol</div>
+        <div class="c-details">
+          M = ${c.mw.toFixed(3)} g/mol<br>
+          ratio: ${c.coeff}<br>
+          ${details}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Atom balance check
+  const leftAtoms = {}, rightAtoms = {};
+  rG.forEach(c => Object.entries(c.atoms).forEach(([el,n]) => { leftAtoms[el] = (leftAtoms[el]||0) + n*c.coeff; }));
+  pG.forEach(c => Object.entries(c.atoms).forEach(([el,n]) => { rightAtoms[el] = (rightAtoms[el]||0) + n*c.coeff; }));
+  const allEls = [...new Set([...Object.keys(leftAtoms), ...Object.keys(rightAtoms)])];
+  const atomRows = allEls.map(el => `<tr>
+    <td class="atom-sym">${el}</td>
+    <td>${AM[el] ? AM[el].toFixed(3) : '?'}</td>
+    <td>${leftAtoms[el]||0}</td>
+    <td>${rightAtoms[el]||0}</td>
+    <td style="color:${leftAtoms[el]===rightAtoms[el]?'#8de87a':'#ff6b6b'}">${leftAtoms[el]===rightAtoms[el]?'✓':'✗'}</td>
+  </tr>`).join('');
+
+  document.getElementById('output').innerHTML = `
+    <div class="result-box">
+      <div class="result-header">
+        <div class="balanced-eq">${fmtEq(rBal, pBal)}</div>
+        <div class="moles-control">
+          <span>Base moles:</span>
+          <input type="number" id="molesInput" min="0.001" step="0.1" value="${baseMoles}" />
+          <button class="update-btn" onclick="updateMoles()">Update</button>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="side-label">Reactants</div>
+        <div class="compounds-grid">${cards(rG)}</div>
+        <hr class="divider">
+        <div class="side-label">Products</div>
+        <div class="compounds-grid">${cards(pG)}</div>
+        <hr class="divider">
+        <div class="side-label">Atom balance</div>
+        <table class="atom-table">
+          <thead><tr><th>Element</th><th>Molar mass</th><th>Reactants</th><th>Products</th><th>OK?</th></tr></thead>
+          <tbody>${atomRows}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function updateMoles() {
+  if (!state) return;
+  const v = parseFloat(document.getElementById('molesInput').value);
+  if (v > 0) render(v);
+}
+
+function loadEx(eq) {
+  document.getElementById('eqInput').value = eq;
+  calculate();
+}
+
+document.getElementById('eqInput').addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+calculate();
+</script>
+</body>
+</html>
